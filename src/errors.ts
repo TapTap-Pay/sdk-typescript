@@ -1,5 +1,19 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 
+import { ErrorInfoSchema, type ErrorInfo } from "../gen/taptap/common/v1/error_pb.js";
+
+export type { ErrorInfo };
+
+/**
+ * Extracts the platform's structured ErrorInfo detail from a
+ * ConnectError, if present.
+ */
+export function errorInfo(err: unknown): ErrorInfo | undefined {
+  return err instanceof ConnectError
+    ? err.findDetails(ErrorInfoSchema)[0]
+    : undefined;
+}
+
 function codeOf(err: unknown): Code | undefined {
   return err instanceof ConnectError ? err.code : undefined;
 }

@@ -5,6 +5,7 @@ export { TapTap, PROD_BASE_URL, SANDBOX_BASE_URL } from "./client.js";
 export type { TapTapOptions, TapTapMode } from "./client.js";
 
 export {
+  errorInfo,
   isNotFound,
   isAlreadyExists,
   isInvalidArgument,
@@ -14,6 +15,7 @@ export {
   isFailedPrecondition,
   newIdempotencyKey,
 } from "./errors.js";
+export type { ErrorInfo } from "./errors.js";
 
 export { iter, items } from "./pagination.js";
 export type { Page, FetchPageFn } from "./pagination.js";

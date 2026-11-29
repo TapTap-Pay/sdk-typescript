@@ -1,38 +1,38 @@
-import type { PaginatedResponseMeta } from "../gen/v1/common/response_pb.js";
+import type { PageResponse } from "../gen/taptap/common/v1/page_pb.js";
 
-/** One page of items returned by a List endpoint plus the meta. */
+/** One page of items returned by a List endpoint plus the cursor page state. */
 export interface Page<T> {
   items: T[];
-  meta: PaginatedResponseMeta | undefined;
+  page: PageResponse | undefined;
 }
 
 /**
- * Per-page callback supplied to `iter`. Receives a 1-indexed page
- * number and returns items + meta.
+ * Per-page callback supplied to `iter`. Receives a cursor `pageToken`
+ * (empty string for the first page) and returns items + page.
  */
-export type FetchPageFn<T> = (page: number) => Promise<{
+export type FetchPageFn<T> = (pageToken: string) => Promise<{
   items: T[];
-  meta: PaginatedResponseMeta | undefined;
+  page: PageResponse | undefined;
 }>;
 
 /**
  * Walks every page of a List endpoint, surfacing one Page at a time.
  *
  * @example
- * for await (const page of iter((p) =>
- *   client.paymentLinks.listPaymentLinks({ pagination: { page: p, pageSize: 100n } })
- *     .then(r => ({ items: r.links, meta: r.meta }))
+ * for await (const page of iter((pageToken) =>
+ *   client.subvendors.listSubvendors({ vendorId, page: { pageToken, pageSize: 50 } })
+ *     .then(r => ({ items: r.subvendors, page: r.page }))
  * )) {
- *   for (const link of page.items) console.log(link.id);
+ *   for (const sv of page.items) console.log(sv.id);
  * }
  */
 export async function* iter<T>(fetch: FetchPageFn<T>): AsyncGenerator<Page<T>> {
-  let page = 1;
+  let pageToken = "";
   while (true) {
-    const { items, meta } = await fetch(page);
-    yield { items, meta };
-    if (!meta || page >= meta.totalPages) return;
-    page++;
+    const { items, page } = await fetch(pageToken);
+    yield { items, page };
+    if (!page?.nextPageToken) return;
+    pageToken = page.nextPageToken;
   }
 }
 
